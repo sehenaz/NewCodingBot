@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Folder PDF Page Counter</title>
+
+<style>
+    body {
+        font-family: "Poppins", sans-serif;
+        background: #eef2f3;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .upload-btn {
+        background: #2575fc;
+        padding: 14px 26px;
+        color: white;
+        border: none;
+        font-size: 17px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .upload-btn:hover {
+        background: #1a5cd7;
+    }
+
+    .summary-card {
+        width: 380px;
+        padding: 22px 30px;
+        margin-top: 30px;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+        animation: fadeIn 0.35s ease-in-out;
+        display: none;
+    }
+    .summary-card h3 {
+        text-align: center;
+        margin-bottom: 18px;
+        font-size: 22px;
+    }
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        font-size: 17px;
+        border-bottom: 1px solid #ddd;
+    }
+    .summary-row.total {
+        font-weight: 600;
+        font-size: 19px;
+        color: #2575fc;
+        border-bottom: none;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+
+</head>
+<body>
+
+<h2>📁 Upload Folder to Count Total PDF Pages</h2>
+
+<input type="file" id="folderUpload" webkitdirectory multiple style="display:none;">
+<button class="upload-btn" onclick="document.getElementById('folderUpload').click()">Select Folder</button>
+
+<div class="summary-card" id="summaryCard">
+    <h3>📄 PDF Page Summary</h3>
+
+    <div class="summary-row">
+        <span>📦 Total PDFs:</span>
+        <span id="pdfCount"></span>
+    </div>
+
+    <div class="summary-row">
+        <span>🖼️ Total Images:</span>
+        <span id="imageCount"></span>
+    </div>
+
+    <div class="summary-row total">
+        <span>📄 Total PDF Pages:</span>
+        <span id="pageCount"></span>
+    </div>
+</div>
+
+
+<a href="index.html">back</a>
+<script>
+document.getElementById("folderUpload").addEventListener("change", async function (event) {
+    let files = event.target.files;
+    let pdfFiles = [];
+    let totalPages = 0;
+    let imageFiles = [];
+
+    
+    const imgExt = [".jpg", ".jpeg", ".png", ".webp"];
+
+  
+    for (let file of files) {
+        let name = file.name.toLowerCase();
+
+        if (name.endsWith(".pdf")) {
+            pdfFiles.push(file);
+        }
+        else if (imgExt.some(ext => name.endsWith(ext))) {
+            imageFiles.push(file);
+        }
+    }
+
+ 
+    for (let pdfFile of pdfFiles) {
+        let buffer = await pdfFile.arrayBuffer();
+        let pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+        totalPages += pdf.numPages;
+    }
+
+    document.getElementById("pdfCount").innerText = pdfFiles.length;
+    document.getElementById("imageCount").innerText = imageFiles.length;
+    document.getElementById("pageCount").innerText = totalPages;
+
+    document.getElementById("summaryCard").style.display = "block";
+});
+</script>
+
+</body>
+</html>  
